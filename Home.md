@@ -141,6 +141,57 @@ Boolean-style attributes (`outbound`, `files`) are presence flags — the elemen
 
 `defineTaktElement()` is also exported for explicit, idempotent registration. The bundle is SSR-safe: importing it on the server is a no-op until `customElements` exists.
 
+## Widgets
+
+Thin wrappers over the server-rendered badge SVG and embed iframe. Both take a `domain`; everything else is optional.
+
+```vue
+<script setup lang="ts">
+import { TaktBadge, TaktEmbed } from '@vskstudio/takt-vue'
+</script>
+
+<template>
+  <TaktBadge domain="exemple.fr" variant="d" />
+  <TaktEmbed domain="exemple.fr" theme="dark" />
+</template>
+```
+
+`TaktBadge` renders an `<img>`:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `domain` | `string` | — (required) |
+| `variant` | `'a' \| 'b' \| 'd'` | core default |
+| `glyph` | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'` | core default |
+| `lang` | `'fr' \| 'en'` | core default |
+| `alt` | `string` | `"takt"` (overridable) |
+| `host` | `string` | public host |
+
+`TaktEmbed` renders an `<iframe>`:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `domain` | `string` | — (required) |
+| `theme` | `'light' \| 'dark' \| 'auto'` | core default |
+| `lang` | `'fr' \| 'en'` | core default |
+| `width` | `number \| string` | `404` |
+| `height` | `number \| string` | `264` |
+| `title` | `string` | `"takt"` |
+| `host` | `string` | public host |
+
+The embed iframe is sandboxed (`sandbox="allow-scripts allow-same-origin"`) and its `referrerpolicy` is locked to `strict-origin-when-cross-origin` — it is not configurable. It also loads lazily (`loading="lazy"`).
+
+`host` must be an absolute `http(s)` URL (validated by core, which reduces it to its origin — any path or query is dropped). An empty `host` targets the same origin.
+
+Read public stats with `createStats`:
+
+```ts
+import { createStats } from '@vskstudio/takt-vue'
+
+const stats = createStats({ domain: 'exemple.fr' })
+const summary = await stats.summary({ period: '7d' })
+```
+
 ## SSR / Nuxt
 
 Every entry is import-safe on the server — no module-load access to `window`, `document`, or `customElements`. The component defers all browser work to `onMounted`, `useTakt()` returns a no-op during the server pass, and the custom element only registers in the browser.

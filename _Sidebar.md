@@ -1,6 +1,7 @@
 ### Takt — `@vskstudio/takt-vue`
 
 - [[Home]]
+  - [Widgets](Home#widgets)
 
 ---
 **Ecosystem**
