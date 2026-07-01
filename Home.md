@@ -78,6 +78,7 @@ function onSignup() {
 | `files` | `boolean \| string[]` | `false` | Auto-track file downloads (optionally an extension allowlist) |
 | `respectDnt` | `boolean` | `true` | Suppress events when Do Not Track is on |
 | `excludeLocalhost` | `boolean` | `true` | Suppress events on localhost / private IPs |
+| `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
 
 ## Declarative tracking — `v-takt-event`
 
