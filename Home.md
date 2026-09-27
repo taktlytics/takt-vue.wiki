@@ -26,7 +26,7 @@ A thin, SSR-safe Vue 3 layer over [`@vskstudio/takt-core`](https://www.npmjs.com
 pnpm add @vskstudio/takt-vue @vskstudio/takt-core
 ```
 
-`vue` (`^3.3`) and `@vskstudio/takt-core` are peer dependencies.
+`vue` (`^3.3`) and `@vskstudio/takt-core` (`>=0.9.0`) are peer dependencies.
 
 ## Quick start — component + composable
 
@@ -67,6 +67,8 @@ function onSignup() {
 
 `useTakt()` resolves the instance provided by `<Takt>`. Called before mount (or on the server) it returns a safe no-op that never throws, so it is always safe to call.
 
+On that no-op, `optOut()`, `optIn()` and `isOptedOut()` are real: they delegate to the core module functions, which read and write the `takt_ignore` localStorage flag directly. A cookie banner can record the visitor's choice before `<Takt>` has mounted, and the instance created later honours it.
+
 ### Component props
 
 | Prop | Type | Default | Effect |
@@ -79,6 +81,22 @@ function onSignup() {
 | `respectDnt` | `boolean` | `true` | Suppress events when Do Not Track is on |
 | `excludeLocalhost` | `boolean` | `true` | Suppress events on localhost / private IPs |
 | `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
+| `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
+| `scrubUrl` | `(url: string) => string` | — | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only |
+
+## Consent
+
+`optOut`, `optIn` and `isOptedOut` are exported from the package root (and from `./directives`). They need no instance:
+
+```ts
+import { optOut, optIn, isOptedOut } from '@vskstudio/takt-vue'
+
+optOut()
+isOptedOut()
+optIn()
+```
+
+`isOptedOut()` reads localStorage, so call it in the browser (`onMounted` or an event handler) when the component is server-rendered.
 
 ## Declarative tracking — `v-takt-event`
 
@@ -103,7 +121,7 @@ import { vTaktEvent } from '@vskstudio/takt-vue'
 The directive and the core functions are also available from the `./directives` subpath if you prefer a functional import:
 
 ```ts
-import { vTaktEvent, track, pageview, optOut, optIn } from '@vskstudio/takt-vue/directives'
+import { vTaktEvent, track, pageview, optOut, optIn, isOptedOut } from '@vskstudio/takt-vue/directives'
 ```
 
 ## Plugin install
@@ -119,6 +137,8 @@ createApp(App)
   .use(TaktPlugin, { domain: 'example.com', outbound: true })
   .mount('#app')
 ```
+
+Plugin options are the core `Config` (including `debug`) plus `outbound`, `files`, `spa` and `track404`.
 
 Installing without options registers only the directive — use `<Takt>` for instance lifecycle in that case. Instance bootstrapping is skipped on the server.
 
@@ -139,6 +159,8 @@ Boolean-style attributes (`outbound`, `files`) are presence flags — the elemen
 ```html
 <takt-analytics domain="example.com" spa="false" respect-dnt="false"></takt-analytics>
 ```
+
+The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
 
 `defineTaktElement()` is also exported for explicit, idempotent registration. The bundle is SSR-safe: importing it on the server is a no-op until `customElements` exists.
 
