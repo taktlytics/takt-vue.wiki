@@ -2,7 +2,7 @@
 
 # @vskstudio/takt-vue
 
-**Idiomatic Vue 3 wrapper for [Takt](https://github.com/vskstudio/takt-core) privacy-friendly analytics.**
+**Idiomatic Vue 3 wrapper for [Takt](https://github.com/taktlytics/takt-core) privacy-friendly analytics.**
 
 [![npm version](https://img.shields.io/npm/v/@vskstudio/takt-vue?color=42b883&logo=npm)](https://www.npmjs.com/package/@vskstudio/takt-vue)
 [![vue 3](https://img.shields.io/badge/vue-3-42b883?logo=vuedotjs&logoColor=fff)](https://vuejs.org)
@@ -132,7 +132,7 @@ createApp(App)
 
 The same works on the component, `<Takt domain="example.com" route-templates :router="router">`. Under the hood it uses `vueRouterTemplate(router)`, exported from the package root, which returns the `path` of the deepest matched record (Vue Router already stores it as the full normalized path, e.g. `/users/:id`). Pass your own `routeTemplate` resolver to override it. The helper is typed structurally, so the package does not depend on `vue-router`.
 
-On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
+On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
 ## Declarative tracking — `v-takt-event`
 
@@ -266,4 +266,4 @@ This wrapper sends nothing the core wouldn't: query strings and hashes are strip
 MIT
 
 ---
-Source: [github.com/vskstudio/takt-vue](https://github.com/vskstudio/takt-vue) · npm [`@vskstudio/takt-vue`](https://www.npmjs.com/package/@vskstudio/takt-vue) · core wiki: [Takt — Vanilla JS](https://github.com/vskstudio/takt-core/wiki)
+Source: [github.com/taktlytics/takt-vue](https://github.com/taktlytics/takt-vue) · npm [`@vskstudio/takt-vue`](https://www.npmjs.com/package/@vskstudio/takt-vue) · core wiki: [Takt — Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
