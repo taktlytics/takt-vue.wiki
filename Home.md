@@ -26,7 +26,7 @@ A thin, SSR-safe Vue 3 layer over [`@vskstudio/takt-core`](https://www.npmjs.com
 pnpm add @vskstudio/takt-vue @vskstudio/takt-core
 ```
 
-`vue` (`^3.3`) and `@vskstudio/takt-core` (`>=0.9.0`) are peer dependencies.
+`vue` (`^3.3`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`.
 
 ## Quick start — component + composable
 
@@ -83,6 +83,12 @@ On that no-op, `optOut()`, `optIn()` and `isOptedOut()` are real: they delegate 
 | `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
 | `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
 | `scrubUrl` | `(url: string) => string` | — | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only |
+| `redactRoutes` | `string[]` | none | Sensitive route patterns: a matching path is sent as the pattern, e.g. `['/verify/:token']` turns `/verify/abc` into `/verify/:token` (see [Route redaction](#route-redaction)) |
+| `routeTemplates` | `boolean` | `false` | Send every page as its route template instead of its real path |
+| `routeTemplate` | `() => string \| null \| undefined` | none | Resolver of the current route template, read only when `routeTemplates` is on |
+| `router` | `RouterLike` | none | A Vue Router instance; when `routeTemplates` is on and no `routeTemplate` is given, `vueRouterTemplate(router)` is used |
+
+All props except `router` are forwarded to the core; `router` only feeds `routeTemplate`.
 
 ## Consent
 
@@ -97,6 +103,36 @@ optIn()
 ```
 
 `isOptedOut()` reads localStorage, so call it in the browser (`onMounted` or an event handler) when the component is server-rendered.
+
+## Route redaction
+
+Since 0.8.0 (with `@vskstudio/takt-core` 0.10.0). Query strings are stripped by default, but path segments are sent as they are: `/verify/abc123` leaks the token. List the sensitive routes with `redactRoutes` and a matching path is sent as its pattern, while every other page keeps its real path:
+
+```ts
+createApp(App)
+  .use(TaktPlugin, { domain: 'example.com', redactRoutes: ['/verify/:token', '/reset/:code'] })
+  .mount('#app')
+```
+
+Patterns accept the Vue Router syntax (`:param`, `:param?`, `*`, `**`) as well as the bracket syntax (`[param]`, `[[optional]]`, `[...rest]`). The rule also covers same-origin referrers, outbound and download links, and 404 paths.
+
+For a fully private app, `routeTemplates: true` sends every page as its route template (`/users/42` becomes `/users/:id`). Pass your router and the plugin reads the matched route for you:
+
+```ts
+import { createApp } from 'vue'
+import { TaktPlugin } from '@vskstudio/takt-vue'
+import { router } from './router'
+import App from './App.vue'
+
+createApp(App)
+  .use(router)
+  .use(TaktPlugin, { domain: 'example.com', routeTemplates: true, router })
+  .mount('#app')
+```
+
+The same works on the component, `<Takt domain="example.com" route-templates :router="router">`. Under the hood it uses `vueRouterTemplate(router)`, exported from the package root, which returns the `path` of the deepest matched record (Vue Router already stores it as the full normalized path, e.g. `/users/:id`). Pass your own `routeTemplate` resolver to override it. The helper is typed structurally, so the package does not depend on `vue-router`.
+
+On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
 
 ## Declarative tracking — `v-takt-event`
 
@@ -138,7 +174,7 @@ createApp(App)
   .mount('#app')
 ```
 
-Plugin options are the core `Config` (including `debug`) plus `outbound`, `files`, `spa` and `track404`.
+Plugin options are the core `Config` (including `debug`, `redactRoutes`, `routeTemplates` and `routeTemplate`) plus `outbound`, `files`, `spa`, `track404` and `router`.
 
 Installing without options registers only the directive — use `<Takt>` for instance lifecycle in that case. Instance bootstrapping is skipped on the server.
 
@@ -161,6 +197,8 @@ Boolean-style attributes (`outbound`, `files`) are presence flags — the elemen
 ```
 
 The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
+
+`redact-routes` takes a comma-separated list of route patterns (`redact-routes="/verify/:token,/reset/:code"`). The element has no router, so there is no `routeTemplates` mode on it.
 
 `defineTaktElement()` is also exported for explicit, idempotent registration. The bundle is SSR-safe: importing it on the server is a no-op until `customElements` exists.
 
