@@ -26,7 +26,7 @@ A thin, SSR-safe Vue 3 layer over [`@vskstudio/takt-core`](https://www.npmjs.com
 pnpm add @vskstudio/takt-vue @vskstudio/takt-core
 ```
 
-`vue` (`^3.3`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`.
+`vue` (`^3.3`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`. Since 0.10.0, the core peer is `>=0.12.1`.
 
 ## Quick start — component + composable
 
@@ -87,6 +87,7 @@ On that no-op, `optOut()`, `optIn()` and `isOptedOut()` are real: they delegate 
 | `routeTemplates` | `boolean` | `false` | Send every page as its route template instead of its real path |
 | `routeTemplate` | `() => string \| null \| undefined` | none | Resolver of the current route template, read only when `routeTemplates` is on |
 | `router` | `RouterLike` | none | A Vue Router instance; when `routeTemplates` is on and no `routeTemplate` is given, `vueRouterTemplate(router)` is used |
+| `redactUndecodablePaths` | `boolean` | `true` | Send an undecodable path as `/[redacted]`. `false` decodes it leniently. Since 0.10.0. |
 
 All props except `router` are forwarded to the core; `router` only feeds `routeTemplate`.
 
@@ -178,6 +179,8 @@ Plugin options are the core `Config` (including `debug`, `redactRoutes`, `routeT
 
 Installing without options registers only the directive — use `<Takt>` for instance lifecycle in that case. Instance bootstrapping is skipped on the server.
 
+Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded, such as one with a malformed percent escape, is sent as `/[redacted]` by default, since the raw value may hide a secret. Pass `:redact-undecodable-paths="false"` on `<Takt>` or `redactUndecodablePaths: false` in `TaktPlugin` to decode it leniently instead.
+
 ## Custom element (no Vue required)
 
 For non-Vue pages, import the `./element` subpath once. It registers `<takt-analytics>` (a self-contained custom element that bundles its own Vue runtime — no build step or import map needed) as a side effect:
@@ -198,7 +201,7 @@ Boolean-style attributes (`outbound`, `files`) are presence flags — the elemen
 
 The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
 
-`redact-routes` takes a comma-separated list of route patterns (`redact-routes="/verify/:token,/reset/:code"`). The element has no router, so there is no `routeTemplates` mode on it.
+`redact-routes` takes a comma-separated list of route patterns (`redact-routes="/verify/:token,/reset/:code"`). The element has no router, so there is no `routeTemplates` mode on it. `file-extensions` (comma-separated) restricts `files` downloads, and `redact-undecodable-paths="false"` decodes undecodable paths leniently.
 
 `defineTaktElement()` is also exported for explicit, idempotent registration. The bundle is SSR-safe: importing it on the server is a no-op until `customElements` exists.
 
