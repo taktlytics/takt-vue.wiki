@@ -1,4 +1,4 @@
-### Takt — `@vskstudio/takt-vue`
+### Takt: `@vskstudio/takt-vue`
 
 - [[Home]]
   - [Widgets](Home#widgets)

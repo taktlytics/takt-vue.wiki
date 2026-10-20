@@ -12,13 +12,13 @@
 
 ---
 
-A thin, SSR-safe Vue 3 layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). It never changes the wire payload or the privacy guarantees — it just makes Takt feel native in a Vue app.
+A thin, SSR-safe Vue 3 layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). It never changes the wire payload or the privacy guarantees. It just makes Takt feel native in a Vue app.
 
-- **`<Takt>` component** — drop it once near the root; it boots analytics after mount and provides the instance to the tree.
-- **`useTakt()` composable** — grab the live instance anywhere; returns a never-throwing no-op before mount or during SSR.
-- **`v-takt-event` directive** — declarative click tracking, reactive to its binding.
-- **`TaktPlugin`** — one-line global install (`app.use`), registers the directive and (optionally) bootstraps a single instance.
-- **`<takt-analytics>` custom element** — framework-agnostic, self-contained embed for non-Vue pages.
+- **`<Takt>` component**: drop it once near the root; it boots analytics after mount and provides the instance to the tree.
+- **`useTakt()` composable**: grab the live instance anywhere; returns a never-throwing no-op before mount or during SSR.
+- **`v-takt-event` directive**: declarative click tracking, reactive to its binding.
+- **`TaktPlugin`**: one-line global install (`app.use`), registers the directive and (optionally) bootstraps a single instance.
+- **`<takt-analytics>` custom element**: framework-agnostic, self-contained embed for non-Vue pages.
 
 ## Install
 
@@ -28,7 +28,7 @@ pnpm add @vskstudio/takt-vue @vskstudio/takt-core
 
 `vue` (`^3.3`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`. Since 0.10.0, the core peer is `>=0.12.1`.
 
-## Quick start — component + composable
+## Quick start: component + composable
 
 Mount `<Takt>` once (e.g. in `App.vue`). It fires an initial pageview, wires SPA navigation, and provides the instance to every descendant:
 
@@ -80,9 +80,9 @@ On that no-op, `optOut()`, `optIn()` and `isOptedOut()` are real: they delegate 
 | `files` | `boolean \| string[]` | `false` | Auto-track file downloads (optionally an extension allowlist) |
 | `respectDnt` | `boolean` | `true` | Suppress events when Do Not Track is on |
 | `excludeLocalhost` | `boolean` | `true` | Suppress events on localhost / private IPs |
-| `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
+| `exclude` | `string[]` | - | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
 | `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
-| `scrubUrl` | `(url: string) => string` | — | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only |
+| `scrubUrl` | `(url: string) => string` | - | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only |
 | `redactRoutes` | `string[]` | none | Sensitive route patterns: a matching path is sent as the pattern, e.g. `['/verify/:token']` turns `/verify/abc` into `/verify/:token` (see [Route redaction](#route-redaction)) |
 | `routeTemplates` | `boolean` | `false` | Send every page as its route template instead of its real path |
 | `routeTemplate` | `() => string \| null \| undefined` | none | Resolver of the current route template, read only when `routeTemplates` is on |
@@ -135,9 +135,9 @@ The same works on the component, `<Takt domain="example.com" route-templates :ro
 
 On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
-## Declarative tracking — `v-takt-event`
+## Declarative tracking: `v-takt-event`
 
-For simple **click** tracking, skip the handler and bind the directive. It is reactive — changing the bound value updates what gets tracked, and the listener is cleaned up on unmount. At click time it tracks through the active instance (the one provided by `<Takt>` or `TaktPlugin`), falling back to the core default instance if you drive `init()` directly:
+For simple **click** tracking, skip the handler and bind the directive. It is reactive: changing the bound value updates what gets tracked, and the listener is cleaned up on unmount. At click time it tracks through the active instance (the one provided by `<Takt>` or `TaktPlugin`), falling back to the core default instance if you drive `init()` directly:
 
 ```vue
 <script setup lang="ts">
@@ -177,13 +177,13 @@ createApp(App)
 
 Plugin options are the core `Config` (including `debug`, `redactRoutes`, `routeTemplates` and `routeTemplate`) plus `outbound`, `files`, `spa`, `track404` and `router`.
 
-Installing without options registers only the directive — use `<Takt>` for instance lifecycle in that case. Instance bootstrapping is skipped on the server.
+Installing without options registers only the directive. Use `<Takt>` for instance lifecycle in that case. Instance bootstrapping is skipped on the server.
 
 Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded, such as one with a malformed percent escape, is sent as `/[redacted]` by default, since the raw value may hide a secret. Pass `:redact-undecodable-paths="false"` on `<Takt>` or `redactUndecodablePaths: false` in `TaktPlugin` to decode it leniently instead.
 
 ## Custom element (no Vue required)
 
-For non-Vue pages, import the `./element` subpath once. It registers `<takt-analytics>` (a self-contained custom element that bundles its own Vue runtime — no build step or import map needed) as a side effect:
+For non-Vue pages, import the `./element` subpath once. It registers `<takt-analytics>` (a self-contained custom element that bundles its own Vue runtime; no build step or import map needed) as a side effect:
 
 ```ts
 import '@vskstudio/takt-vue/element'
@@ -193,7 +193,7 @@ import '@vskstudio/takt-vue/element'
 <takt-analytics domain="example.com" outbound></takt-analytics>
 ```
 
-Boolean-style attributes (`outbound`, `files`) are presence flags — the element's `files` is presence-only (no extension allowlist; use the `<Takt>` component for that). The privacy defaults stay on unless explicitly disabled — `spa`, `respect-dnt`, and `exclude-localhost` only turn off when set to `"false"` (or `"0"`):
+Boolean-style attributes (`outbound`, `files`) are presence flags. The element's `files` is presence-only (no extension allowlist; use the `<Takt>` component for that). The privacy defaults stay on unless explicitly disabled: `spa`, `respect-dnt`, and `exclude-localhost` only turn off when set to `"false"` (or `"0"`):
 
 ```html
 <takt-analytics domain="example.com" spa="false" respect-dnt="false"></takt-analytics>
@@ -224,7 +224,7 @@ import { TaktBadge, TaktEmbed } from '@vskstudio/takt-vue'
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `domain` | `string` | — (required) |
+| `domain` | `string` | - (required) |
 | `variant` | `'a' \| 'b' \| 'd'` | core default |
 | `glyph` | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'` | core default |
 | `lang` | `'fr' \| 'en'` | core default |
@@ -235,7 +235,7 @@ import { TaktBadge, TaktEmbed } from '@vskstudio/takt-vue'
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `domain` | `string` | — (required) |
+| `domain` | `string` | - (required) |
 | `theme` | `'light' \| 'dark' \| 'auto'` | core default |
 | `lang` | `'fr' \| 'en'` | core default |
 | `width` | `number \| string` | `404` |
@@ -243,9 +243,9 @@ import { TaktBadge, TaktEmbed } from '@vskstudio/takt-vue'
 | `title` | `string` | `"takt"` |
 | `host` | `string` | public host |
 
-The embed iframe is sandboxed (`sandbox="allow-scripts allow-same-origin"`) and its `referrerpolicy` is locked to `strict-origin-when-cross-origin` — it is not configurable. It also loads lazily (`loading="lazy"`).
+The embed iframe is sandboxed (`sandbox="allow-scripts allow-same-origin"`) and its `referrerpolicy` is locked to `strict-origin-when-cross-origin`. It is not configurable. It also loads lazily (`loading="lazy"`).
 
-`host` must be an absolute `http(s)` URL (validated by core, which reduces it to its origin — any path or query is dropped). An empty `host` targets the same origin.
+`host` must be an absolute `http(s)` URL (validated by core, which reduces it to its origin: any path or query is dropped). An empty `host` targets the same origin.
 
 Read public stats with `createStats`:
 
@@ -258,7 +258,7 @@ const summary = await stats.summary({ period: '7d' })
 
 ## SSR / Nuxt
 
-Every entry is import-safe on the server — no module-load access to `window`, `document`, or `customElements`. The component defers all browser work to `onMounted`, `useTakt()` returns a no-op during the server pass, and the custom element only registers in the browser.
+Every entry is import-safe on the server. No module-load access to `window`, `document`, or `customElements`. The component defers all browser work to `onMounted`, `useTakt()` returns a no-op during the server pass, and the custom element only registers in the browser.
 
 ## Privacy
 
@@ -269,4 +269,4 @@ This wrapper sends nothing the core wouldn't: query strings and hashes are strip
 MIT
 
 ---
-Source: [github.com/taktlytics/takt-vue](https://github.com/taktlytics/takt-vue) · npm [`@vskstudio/takt-vue`](https://www.npmjs.com/package/@vskstudio/takt-vue) · core wiki: [Takt — Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
+Source: [github.com/taktlytics/takt-vue](https://github.com/taktlytics/takt-vue) · npm [`@vskstudio/takt-vue`](https://www.npmjs.com/package/@vskstudio/takt-vue) · core wiki: [Takt: Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
